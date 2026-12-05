@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <AssemblyName>ValheimNpcCompanions</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <LangVersion>latest</LangVersion>
+    <ValheimPath Condition="'$(ValheimPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimPath>
+    <ProfilePath Condition="'$(ProfilePath)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Default</ProfilePath>
+  </PropertyGroup>
+  <Import Project="LocalPaths.props" Condition="Exists('LocalPaths.props')" />
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="assets\bell-icon.png" LogicalName="ValheimNpcCompanions.BellIcon.png" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(ValheimPath)\valheim_Data\Managed\*.dll" Exclude="$(ValheimPath)\valheim_Data\Managed\mscorlib.dll;$(ValheimPath)\valheim_Data\Managed\System*.dll;$(ValheimPath)\valheim_Data\Managed\netstandard.dll;$(ValheimPath)\valheim_Data\Managed\Mono.Security.dll"><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(ProfilePath)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(ProfilePath)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jotunn"><HintPath>$(ProfilePath)\BepInEx\plugins\ValheimModding-Jotunn\Jotunn.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

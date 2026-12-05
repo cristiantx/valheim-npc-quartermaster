@@ -1,0 +1,6 @@
+Generated with the built-in image_gen tool, with transparent_background=true.
+
+Use case: stylized-concept. Asset type: square inventory/build-menu icon for a Valheim Viking settlement alarm bell. Create a single large hanging bronze bell mounted in a simple dark timber frame, with an obvious flared bronze lip and small dark clapper. Three-quarter view, compact bold silhouette, warm gold highlights on aged bronze, rough low-poly game-art appearance, minimal detail that remains readable at 64 pixels. Center the entire object and fill roughly 85% of a square image, leaving a small clean margin. Isolated on a genuinely transparent background, preserve alpha. No ground plane, no cast shadow outside the object, no scene, no characters, no text, no border, no watermark. This is the actual usable game icon, not a mockup of a screen.
+
+Optimization 0.4.17: deterministic high-quality bicubic resize to 128x128 RGBA
+with transparency preserved; original 1254x1254 master retained separately.

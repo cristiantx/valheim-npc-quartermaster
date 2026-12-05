@@ -1,0 +1,602 @@
+[
+  {
+    "Name": "forward_speed",
+    "Type": 1
+  },
+  {
+    "Name": "sideway_speed",
+    "Type": 1
+  },
+  {
+    "Name": "footstep",
+    "Type": 1
+  },
+  {
+    "Name": "slope_angle",
+    "Type": 1
+  },
+  {
+    "Name": "inWater",
+    "Type": 4
+  },
+  {
+    "Name": "onGround",
+    "Type": 4
+  },
+  {
+    "Name": "falling",
+    "Type": 4
+  },
+  {
+    "Name": "slipping",
+    "Type": 4
+  },
+  {
+    "Name": "crafting",
+    "Type": 3
+  },
+  {
+    "Name": "blocking",
+    "Type": 4
+  },
+  {
+    "Name": "intro",
+    "Type": 4
+  },
+  {
+    "Name": "crouching",
+    "Type": 4
+  },
+  {
+    "Name": "equipping",
+    "Type": 4
+  },
+  {
+    "Name": "encumbered",
+    "Type": 4
+  },
+  {
+    "Name": "lying_down",
+    "Type": 4
+  },
+  {
+    "Name": "attach_bed",
+    "Type": 4
+  },
+  {
+    "Name": "attach_chair",
+    "Type": 4
+  },
+  {
+    "Name": "attach_throne",
+    "Type": 4
+  },
+  {
+    "Name": "attach_sitship",
+    "Type": 4
+  },
+  {
+    "Name": "attach_dragon",
+    "Type": 4
+  },
+  {
+    "Name": "attach_mast",
+    "Type": 4
+  },
+  {
+    "Name": "attach_lox",
+    "Type": 4
+  },
+  {
+    "Name": "attach_asksvin",
+    "Type": 4
+  },
+  {
+    "Name": "wakeup",
+    "Type": 4
+  },
+  {
+    "Name": "statef",
+    "Type": 1
+  },
+  {
+    "Name": "statei",
+    "Type": 3
+  },
+  {
+    "Name": "equip_head",
+    "Type": 9
+  },
+  {
+    "Name": "equip_hip",
+    "Type": 9
+  },
+  {
+    "Name": "unequip_hip",
+    "Type": 9
+  },
+  {
+    "Name": "eat",
+    "Type": 9
+  },
+  {
+    "Name": "interact",
+    "Type": 9
+  },
+  {
+    "Name": "jump",
+    "Type": 9
+  },
+  {
+    "Name": "stagger",
+    "Type": 9
+  },
+  {
+    "Name": "gpower",
+    "Type": 9
+  },
+  {
+    "Name": "knockdown",
+    "Type": 9
+  },
+  {
+    "Name": "dodge",
+    "Type": 9
+  },
+  {
+    "Name": "swing_axe",
+    "Type": 9
+  },
+  {
+    "Name": "swing_axe0",
+    "Type": 9
+  },
+  {
+    "Name": "swing_axe1",
+    "Type": 9
+  },
+  {
+    "Name": "swing_axe2",
+    "Type": 9
+  },
+  {
+    "Name": "axe_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "swing_pickaxe",
+    "Type": 9
+  },
+  {
+    "Name": "swing_longsword0",
+    "Type": 9
+  },
+  {
+    "Name": "swing_longsword1",
+    "Type": 9
+  },
+  {
+    "Name": "swing_longsword2",
+    "Type": 9
+  },
+  {
+    "Name": "sword_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "mace_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "swing_sledge",
+    "Type": 9
+  },
+  {
+    "Name": "swing_hammer",
+    "Type": 9
+  },
+  {
+    "Name": "swing_hoe",
+    "Type": 9
+  },
+  {
+    "Name": "bow_fire",
+    "Type": 9
+  },
+  {
+    "Name": "bow_aim",
+    "Type": 4
+  },
+  {
+    "Name": "atgeir_attack0",
+    "Type": 9
+  },
+  {
+    "Name": "atgeir_attack1",
+    "Type": 9
+  },
+  {
+    "Name": "atgeir_attack2",
+    "Type": 9
+  },
+  {
+    "Name": "atgeir_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "battleaxe_attack0",
+    "Type": 9
+  },
+  {
+    "Name": "battleaxe_attack1",
+    "Type": 9
+  },
+  {
+    "Name": "battleaxe_attack2",
+    "Type": 9
+  },
+  {
+    "Name": "battleaxe_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "spear_throw",
+    "Type": 9
+  },
+  {
+    "Name": "spear_poke",
+    "Type": 9
+  },
+  {
+    "Name": "unarmed_attack0",
+    "Type": 9
+  },
+  {
+    "Name": "unarmed_attack1",
+    "Type": 9
+  },
+  {
+    "Name": "unarmed_kick",
+    "Type": 9
+  },
+  {
+    "Name": "throw_bomb",
+    "Type": 9
+  },
+  {
+    "Name": "knife_stab",
+    "Type": 9
+  },
+  {
+    "Name": "knife_stab0",
+    "Type": 9
+  },
+  {
+    "Name": "knife_stab1",
+    "Type": 9
+  },
+  {
+    "Name": "knife_stab2",
+    "Type": 9
+  },
+  {
+    "Name": "knife_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "death0",
+    "Type": 9
+  },
+  {
+    "Name": "death1",
+    "Type": 9
+  },
+  {
+    "Name": "death2",
+    "Type": 9
+  },
+  {
+    "Name": "emote_stop",
+    "Type": 9
+  },
+  {
+    "Name": "emote_wave",
+    "Type": 9
+  },
+  {
+    "Name": "emote_sit",
+    "Type": 4
+  },
+  {
+    "Name": "emote_sitchair",
+    "Type": 4
+  },
+  {
+    "Name": "emote_drink",
+    "Type": 9
+  },
+  {
+    "Name": "emote_challenge",
+    "Type": 9
+  },
+  {
+    "Name": "emote_cheer",
+    "Type": 9
+  },
+  {
+    "Name": "emote_nonono",
+    "Type": 9
+  },
+  {
+    "Name": "emote_thumbsup",
+    "Type": 9
+  },
+  {
+    "Name": "emote_point",
+    "Type": 9
+  },
+  {
+    "Name": "fishingrod_throw",
+    "Type": 9
+  },
+  {
+    "Name": "fishingrod_charge",
+    "Type": 4
+  },
+  {
+    "Name": "crossbow_fire",
+    "Type": 9
+  },
+  {
+    "Name": "reload_crossbow",
+    "Type": 4
+  },
+  {
+    "Name": "reload_crossbow_done",
+    "Type": 9
+  },
+  {
+    "Name": "dual_knives",
+    "Type": 9
+  },
+  {
+    "Name": "dual_knives0",
+    "Type": 9
+  },
+  {
+    "Name": "dual_knives1",
+    "Type": 9
+  },
+  {
+    "Name": "dual_knives2",
+    "Type": 9
+  },
+  {
+    "Name": "dual_knives_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "staff_fireball0",
+    "Type": 9
+  },
+  {
+    "Name": "staff_fireball1",
+    "Type": 9
+  },
+  {
+    "Name": "staff_rapidfire",
+    "Type": 9
+  },
+  {
+    "Name": "staff_shield",
+    "Type": 9
+  },
+  {
+    "Name": "staff_summon",
+    "Type": 9
+  },
+  {
+    "Name": "staff_charging",
+    "Type": 4
+  },
+  {
+    "Name": "staff_charge_attack",
+    "Type": 9
+  },
+  {
+    "Name": "attack_abort",
+    "Type": 9
+  },
+  {
+    "Name": "greatsword",
+    "Type": 9
+  },
+  {
+    "Name": "greatsword0",
+    "Type": 9
+  },
+  {
+    "Name": "greatsword1",
+    "Type": 9
+  },
+  {
+    "Name": "greatsword2",
+    "Type": 9
+  },
+  {
+    "Name": "greatsword_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "emote_blowkiss",
+    "Type": 9
+  },
+  {
+    "Name": "emote_bow",
+    "Type": 9
+  },
+  {
+    "Name": "emote_cower",
+    "Type": 9
+  },
+  {
+    "Name": "emote_cry",
+    "Type": 9
+  },
+  {
+    "Name": "emote_despair",
+    "Type": 9
+  },
+  {
+    "Name": "emote_flex",
+    "Type": 9
+  },
+  {
+    "Name": "emote_comehere",
+    "Type": 9
+  },
+  {
+    "Name": "emote_kneel",
+    "Type": 9
+  },
+  {
+    "Name": "emote_laugh",
+    "Type": 9
+  },
+  {
+    "Name": "emote_roar",
+    "Type": 9
+  },
+  {
+    "Name": "emote_shrug",
+    "Type": 9
+  },
+  {
+    "Name": "emote_headbang",
+    "Type": 9
+  },
+  {
+    "Name": "emote_dance",
+    "Type": 9
+  },
+  {
+    "Name": "random",
+    "Type": 1
+  },
+  {
+    "Name": "drawpercent",
+    "Type": 1
+  },
+  {
+    "Name": "dualaxes0",
+    "Type": 9
+  },
+  {
+    "Name": "dualaxes1",
+    "Type": 9
+  },
+  {
+    "Name": "dualaxes2",
+    "Type": 9
+  },
+  {
+    "Name": "dualaxes3",
+    "Type": 9
+  },
+  {
+    "Name": "dualaxes_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "recharge_lightningstaff_done",
+    "Type": 9
+  },
+  {
+    "Name": "recharge_lightningstaff",
+    "Type": 4
+  },
+  {
+    "Name": "staff_lightningshot",
+    "Type": 9
+  },
+  {
+    "Name": "staff_trollsummon",
+    "Type": 9
+  },
+  {
+    "Name": "place_feast",
+    "Type": 9
+  },
+  {
+    "Name": "scything",
+    "Type": 9
+  },
+  {
+    "Name": "attach_divan",
+    "Type": 4
+  },
+  {
+    "Name": "emote_toast",
+    "Type": 9
+  },
+  {
+    "Name": "emote_rest",
+    "Type": 9
+  },
+  {
+    "Name": "emote_relax",
+    "Type": 9
+  },
+  {
+    "Name": "repell",
+    "Type": 4
+  },
+  {
+    "Name": "grappling",
+    "Type": 4
+  },
+  {
+    "Name": "attach_moose",
+    "Type": 4
+  },
+  {
+    "Name": "shovel0",
+    "Type": 9
+  },
+  {
+    "Name": "shovel1",
+    "Type": 9
+  },
+  {
+    "Name": "shovel2",
+    "Type": 9
+  },
+  {
+    "Name": "shovel_secondary",
+    "Type": 9
+  },
+  {
+    "Name": "emote_vibe",
+    "Type": 9
+  },
+  {
+    "Name": "emote_loveyou",
+    "Type": 9
+  },
+  {
+    "Name": "dead",
+    "Type": 4
+  },
+  {
+    "Name": "staff_thrust",
+    "Type": 9
+  },
+  {
+    "Name": "staff_thunder",
+    "Type": 9
+  },
+  {
+    "Name": "staff_frostorb",
+    "Type": 9
+  }
+]

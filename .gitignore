@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+LocalPaths.props
+*.user
+*.tmp
+test-profile/
+test-saves/
+Start-Test.cmd
+rollback/

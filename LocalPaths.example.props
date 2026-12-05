@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <ValheimPath>C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimPath>
+    <ProfilePath>C:\path\to\your\Thunderstore\Valheim\profile</ProfilePath>
+  </PropertyGroup>
+</Project>
