@@ -91,10 +91,10 @@ namespace ValheimNpcCompanions
                 }
                 if (!hiveView.IsOwner()) {
                     if (!requestedOwnership) {
-                        QuartermasterNetwork.RequestFarmHive(hiveData);
+                        QuartermasterNetwork.RequestFarmHive(this, hiveData);
                         requestedOwnership = true;
                     }
-                    waiting = "Waiting for the host to take over the beehive";
+                    waiting = "Waiting for beehive simulation ownership";
                     continue;
                 }
                 if (NpcEquipment.Busy(this)) { waiting = "Waiting for settler inventory access"; break; }

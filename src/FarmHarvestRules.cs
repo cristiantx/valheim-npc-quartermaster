@@ -26,6 +26,13 @@ namespace ValheimNpcCompanions
                 config.HasHome && !string.IsNullOrEmpty(config.SeedChest);
         }
 
+        internal static bool MatchesOwnership(long worker, long currentWorkerOwner,
+            ushort workerRevision, ushort currentWorkerRevision, ushort objectRevision, ushort currentObjectRevision)
+        {
+            return worker != 0 && worker == currentWorkerOwner && workerRevision == currentWorkerRevision &&
+                objectRevision == currentObjectRevision;
+        }
+
         internal static string MissingPlantingMessage(IEnumerable<string> names)
         {
             var missing = names.Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase)

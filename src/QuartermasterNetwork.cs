@@ -20,6 +20,7 @@ namespace ValheimNpcCompanions
         public int Revision;
         public uint DataRevision;
         public uint ChestRevision;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public ushort FarmWorkerOwnerRevision, FarmObjectOwnerRevision;
         public double SourceDeadline;
         public long Worker, Player, AccessPlayer;
         public bool Recovery;
@@ -645,7 +646,7 @@ namespace ValheimNpcCompanions
                     { Reply(sender, m, "Chest unavailable for stacking."); return; }
                     if (!recovering && (npc.GetBool(WorldAccess.GuardKey, false) || GuardRequests.Values.Any(r => r.Message.Npc == m.Npc))) { Reply(sender, m, "Storage paused for home defense."); return; }
                     if (!recovering && SourceChanges.ContainsKey(m.Chest)) { Reply(sender, m, "Source settings are being saved; retrying shortly."); return; }
-                    var farmPickup = m.Data == "farmseed" && sender == WorldAccess.Self && config.Role == SettlerRole.Farmer && Quartermaster.FarmSupply(config, m.Chest);
+                    var farmPickup = m.Data == "farmseed" && (sender == WorldAccess.Self || ZNet.instance.IsDedicated()) && config.Role == SettlerRole.Farmer && Quartermaster.FarmSupply(config, m.Chest);
                     var farmReturn = m.Data == "return" && Quartermaster.FarmSupply(config, m.Chest);
                     var farmDeposit = m.Data == "farmharvest" && Quartermaster.FarmHarvestDeposit(npc, config, m.Chest);
                     if (!recovering && (!config.Enabled || !(farmPickup || farmReturn || farmDeposit ||

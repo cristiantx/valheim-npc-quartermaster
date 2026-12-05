@@ -62,6 +62,12 @@ namespace ValheimNpcCompanions.Tests
             farmer.SeedChest = "";
             if (FarmHarvestRules.CanHandOff(farmer, 7))
                 throw new Exception("A farmer without a seed chest must keep its current simulation owner.");
+            if (!FarmHarvestRules.MatchesOwnership(17, 17, 4, 4, 9, 9) ||
+                FarmHarvestRules.MatchesOwnership(17, 21, 4, 4, 9, 9) ||
+                FarmHarvestRules.MatchesOwnership(17, 17, 4, 6, 9, 9) ||
+                FarmHarvestRules.MatchesOwnership(17, 17, 4, 4, 9, 11) ||
+                FarmHarvestRules.MatchesOwnership(0, 0, 4, 4, 9, 9))
+                throw new Exception("A delayed farm-object handoff must be rejected after either object changes ownership.");
             Console.WriteLine("Farm harvest routing tests passed.");
         }
 

@@ -36,6 +36,11 @@ namespace ValheimNpcCompanions
                 if (!this || !ZNet.instance || !IsOwner || epoch != workEpoch || Guarding || GetComponent<SettlerFun>().Active ||
                     NpcEquipment.Busy(this) || ai.GetTargetCreature() || QuartermasterNetwork.IsEditing(Id) ||
                     !FarmHarvestRules.CanHandOff(ReadConfig(), config.Revision)) return;
+                if (reply.Data == QuartermasterNetwork.DedicatedFarmSimulation) {
+                    QuartermasterNetwork.EnablePeerFarmSimulation();
+                    nextScan = 0f;
+                    return;
+                }
                 if (reply.Error != null) {
                     SetStatus(reply.Error);
                     return;
@@ -224,8 +229,8 @@ namespace ValheimNpcCompanions
                 FarmStatus(carryingSeed ? "Seed supply unavailable. The seed is in cargo." : "Link an available seed chest inside my home radius", true);
                 return true;
             }
-            if (!ZNet.instance.IsServer()) {
-                FarmStatus("Farming is waiting for the host to take over this settler.");
+            if (!QuartermasterNetwork.CanSimulateFarm) {
+                FarmStatus("Waiting for the server to authorize farming.", true);
                 RequestHostFarmOwnership(config);
                 return true;
             }
@@ -238,7 +243,7 @@ namespace ValheimNpcCompanions
                 if (!seedChest) { FarmStatus("Waiting for seed chest access. The planting item is still in cargo."); return true; }
                 Vector3 approach;
                 if (harvest != null && CanAccessCrop(crop, config) && !crop.View.IsOwner()) {
-                    FarmStatus("Farming is waiting for the host to take over the crop.", true);
+                    FarmStatus("Waiting for crop simulation ownership.", true);
                     QuartermasterNetwork.RequestFarmCrop(this, crop);
                     return true;
                 }
@@ -356,7 +361,7 @@ namespace ValheimNpcCompanions
                 return true;
             }
             if (seedChestUnreachable) storageProblems.Add("Can't reach the seed chest.");
-            if (waitingForCropOwner) storageProblems.Add("Farming is waiting for the host to take over the crop.");
+            if (waitingForCropOwner) storageProblems.Add("Waiting for crop simulation ownership.");
             if (inaccessible) storageProblems.Add("Waiting for access to mature crops.");
             if (ScanHoney(config, routes, storageProblems)) return true;
             var status = seedChestFull ? "Seed chest full" : missing.Count > 0 ? "Waiting for planting supplies" :

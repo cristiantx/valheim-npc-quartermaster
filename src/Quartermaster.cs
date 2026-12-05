@@ -669,7 +669,7 @@ namespace ValheimNpcCompanions
             else
             {
                 var config = GetConfig();
-                var seedPickup = !depositing && config.Role == SettlerRole.Farmer && ZNet.instance.IsServer() && FarmSupply(config, granted.Chest);
+                var seedPickup = !depositing && config.Role == SettlerRole.Farmer && QuartermasterNetwork.CanSimulateFarm && FarmSupply(config, granted.Chest);
                 var seedReturn = returningCargo && FarmSupply(config, granted.Chest);
                 var seedDeposit = depositing && !returningCargo && FarmHarvestDeposit(view.GetZDO(), config, granted.Chest);
                 if (!config.Enabled || !(seedPickup || seedReturn || seedDeposit || config.Chests.Any(c => c.Id == granted.Chest) || (!depositing || returningCargo) && WorldAccess.CanCollectShared(granted.Chest, config))) { Abort(granted, "Settings changed; rescanning"); return; }
