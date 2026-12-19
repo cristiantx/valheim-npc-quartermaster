@@ -20,6 +20,12 @@ namespace ValheimNpcCompanions
             }
             return package.GetPos() == bytes.Length ? result : null;
         }
+        internal static bool IsReadable(string snapshot)
+        {
+            if (TransferRecovery.IsEmptySnapshot(snapshot)) return true;
+            try { return Read(snapshot) != null; }
+            catch (Exception) { return false; }
+        }
         internal static bool Equivalent(string left, string right)
         {
             if (TransferRecovery.Equivalent(left, right)) return true;

@@ -24,12 +24,32 @@ namespace ValheimNpcCompanions.Tests
             Check(TransferProtocolRules.MayUnlock("old", "old"), "matching unlock releases reservation");
             Check(TransferProtocolRules.MayUnlock(null, "old"), "matching durable marker can unlock after volatile leases disappear");
             Check(!TransferProtocolRules.MayUnlock("new", ""), "blank unlock cannot release reservation");
+            Check(TransferProtocolRules.TryReadReservation("qm:farmer|old", out var worker, out var reservedToken) &&
+                worker == "qm:farmer" && reservedToken == "old",
+                "a seed chest reservation is discoverable without any current chest assignment");
+            foreach (var invalid in new[] { null, "", "|token", "npc|", "npc|token|other", "npc" })
+                Check(!TransferProtocolRules.TryReadReservation(invalid, out _, out _), "malformed reservations are ignored");
             Check(TransferProtocolRules.ClearOrphan(false, false, false, false), "pre-journal handoff lock can clear after reload");
             Check(TransferProtocolRules.ClearOrphan(false, false, true, true), "completed transfer lock can clear after reload");
             Check(!TransferProtocolRules.ClearOrphan(false, false, true, false), "ambiguous NPC-only commit remains protected");
             Check(!TransferProtocolRules.ClearOrphan(false, false, false, true), "ambiguous chest-only commit remains protected");
             Check(!TransferProtocolRules.ClearOrphan(true, false, false, false), "active handoff is never cleaned up");
             Check(!TransferProtocolRules.ClearOrphan(false, true, true, true), "unfinished journal is never discarded");
+            Check(TransferProtocolRules.CanDiscardStaleJournal("old", "next", "next", "next", false, false),
+                "Bulon's stale journal can be discarded while keeping both current inventories");
+            Check(!TransferProtocolRules.CanDiscardStaleJournal("old", "old", "old", "old", false, false),
+                "an already finalized journal must use ordinary receipt recovery");
+            Check(!TransferProtocolRules.CanDiscardStaleJournal("old", "next", "next", "other", false, false),
+                "a different chest commit cannot prove the old journal is stale");
+            Check(!TransferProtocolRules.CanDiscardStaleJournal("old", "", "", "", false, false),
+                "mismatching inventories with no completion receipt need manual review");
+            Check(!TransferProtocolRules.CanDiscardStaleJournal("old", "next", "next", "next", true, false),
+                "a matching cargo snapshot could still need replay");
+            Check(!TransferProtocolRules.CanDiscardStaleJournal("old", "next", "next", "next", false, true),
+                "a matching chest snapshot could still need replay");
+            Check(!TransferRecovery.Matches("next", "npc", "chest", "old", "npc", "chest") &&
+                !TransferRecovery.Matches(null, "npc", "chest", "old", "npc", "chest"),
+                "a late reply must ignore a cleared or replaced journal");
             Check(!TransferProtocolRules.MayIssueReceipt(false, true), "conflicting commit pair cannot issue a completion receipt");
             Check(!TransferProtocolRules.MayIssueReceipt(true, false), "conflicting cargo cannot issue a completion receipt");
             Check(TransferProtocolRules.MayIssueReceipt(true, true), "canonical pair and cargo authorize owner receipt");

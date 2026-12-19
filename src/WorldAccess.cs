@@ -97,13 +97,14 @@ namespace ValheimNpcCompanions
             }
             return result;
         }
-        internal static List<string> SharedSourceIds()
+        internal static List<string> ReservedChestIds()
         {
             var result = new List<string>();
             foreach (var prefab in Chests) {
                 var records = new List<ZDO>(); var index = 0;
                 while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(prefab, records, ref index)) { }
-                foreach (var record in records) if (record.GetBool(SharedSourceKey, false)) {
+                // A durable reservation remains discoverable after a seed chest is unlinked.
+                foreach (var record in records) if (TransferProtocolRules.TryReadReservation(record.GetString(LeaseKey, ""), out _, out _)) {
                     var id = Key(record.m_uid); if (id != "") result.Add(id);
                 }
             }

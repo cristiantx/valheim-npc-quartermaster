@@ -61,6 +61,10 @@ namespace ValheimNpcCompanions
             if (npc.Id == "") { ShowMessage("Settler identity is syncing with the host. Try again shortly."); return; }
             try {
                 StartSession(); target = npc;
+                if (npc.HasJournal && ZNet.instance && ZNet.instance.LocalPlayerIsAdminOrHost()) {
+                    BuildTransferRecovery(npc);
+                    return;
+                }
                 Acquire(npc, () => { behaviour = npc.Guarding ? Behaviour.Defend : draft.Enabled ? Behaviour.Sorting : Behaviour.Paused; savedBehaviour = behaviour; BuildFull(); NpcSpeech.ExplainSetup(npc); });
             } catch (Exception ex) { ShowMessage("Cannot open quartermaster: " + ex.Message); Close(); }
         }
@@ -178,6 +182,26 @@ namespace ValheimNpcCompanions
             if (bounds == lastBounds) return; lastBounds = bounds;
             float scale = Math.Min(1f, Math.Min(Math.Max(1, bounds.x - 32) / panelWidth, Math.Max(1, bounds.y - 32) / panelHeight));
             panel.transform.localScale = Vector3.one * scale;
+        }
+        private static void BuildTransferRecovery(Quartermaster npc)
+        {
+            NewPanel("QuartermasterTransferRecovery", 540, 230);
+            UiWidgets.Label(panel.transform, "Transfer recovery", 25, 20, 490, 36, 26);
+            UiWidgets.Label(panel.transform, "Clear a stale transfer record only if the server can verify it. The settler's cargo and chest contents are kept intact.",
+                25, 68, 490, 64, 17);
+            notice = UiWidgets.Label(panel.transform, "", 25, 135, 490, 34, 16);
+            Button recover = null;
+            recover = B(panel.transform, "Recover Transfer", 25, 175, 230, 34, () => {
+                recover.interactable = false;
+                SetNotice("Checking saved transfer…");
+                var session = generation;
+                QuartermasterNetwork.RequestTransferRepair(npc.Id, reply => {
+                    if (session != generation || target != npc) return;
+                    SetNotice(reply.Error ?? "Transfer record cleared. Reopen to manage the settler.");
+                    recover.interactable = reply.Error != null;
+                });
+            });
+            B(panel.transform, "Close", 365, 175, 150, 34, Close);
         }
         private static void BuildFull()
         {

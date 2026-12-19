@@ -16,6 +16,7 @@ namespace ValheimNpcCompanions
     internal sealed class QuartermasterMessage
     {
         public string Kind, Request, Npc, Chest, Crop, Token, Error, Data, Config, Name, EditedRules;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public ushort TransferOwnerRevision;
         public int Width, Height;
         public int Revision;
         public uint DataRevision;
@@ -64,7 +65,7 @@ namespace ValheimNpcCompanions
             TickNameObservations();
             foreach (var pair in ChestNameRequests.ToArray()) CompleteChestName(pair.Key, pair.Value);
             StableReferences.Tick(); SeatReservations.Tick(); TickSources(); TickFun();
-            TickRulePreservation(); TickEditPreparations();
+            TickRulePreservation(); TickEditPreparations(); TickTransferRepairs();
             if (ZNet.instance && ZNet.instance.IsServer() && FarmHandoffs.Count > 0) TickFarmHandoffs();
             foreach (var pair in NativeTransfers.ToArray()) {
                 if (Time.realtimeSinceStartup > pair.Value.Expires) {
@@ -135,7 +136,7 @@ namespace ValheimNpcCompanions
             ChestNameRequests.Clear(); NameObservations.Clear(); SourceChanges.Clear(); FunRequests.Clear();
             GuardRequests.Clear();
             RulePreservationRequests.Clear(); EditPreparations.Clear();
-            FarmHandoffs.Clear();
+            FarmHandoffs.Clear(); TransferRepairs.Clear();
             NativeTransfers.Clear(); AssignmentWrites.Clear(); StableReferences.Reset(); AlarmService.Reset(); WorldAccess.InvalidateAssignments(); WorldAccess.InvalidateDiscovery();
             nextChestCleanup = 0;
             SeatReservations.Reset();
@@ -206,10 +207,9 @@ namespace ValheimNpcCompanions
             if (Leases.TryGetValue(chest, out lease) && Time.realtimeSinceStartup < lease.Expires) return true;
             var data = WorldAccess.Data(chest);
             if (data == null) return false;
-            var parts = data.GetString(WorldAccess.LeaseKey, "").Split('|');
             // Unloading the NPC or losing a volatile lease on reconnect does not unlock
             // a durable reservation. Only the host's confirmed completion/cleanup does.
-            return parts.Length == 2 && parts[0] != "" && parts[1] != "";
+            return TransferProtocolRules.TryReadReservation(data.GetString(WorldAccess.LeaseKey, ""), out _, out _);
         }
         internal static bool IsEditing(string npc) { return Editors.ContainsKey(npc); }
         internal static bool IsEquipmentEditor(string npc, long peer)
@@ -254,10 +254,12 @@ namespace ValheimNpcCompanions
             var data = WorldAccess.Data(chest);
             if (data == null) return;
             var current = data.GetString(WorldAccess.LeaseKey, "");
-            if (data.IsOwner() && current.EndsWith("|" + token, StringComparison.Ordinal)) {
+            var owner = data.GetOwner();
+            if ((data.IsOwner() || (ZNet.instance.IsServer() && owner == 0)) &&
+                TransferProtocolRules.TryReadReservation(current, out _, out var currentToken) && currentToken == token) {
                 data.Set(WorldAccess.LeaseKey, ""); ZDOMan.instance.ForceSendZDO(data.m_uid);
             }
-            Send(data.GetOwner() == 0 ? WorldAccess.Self : data.GetOwner(), new QuartermasterMessage { Kind = "unlock", Chest = chest, Token = token });
+            Send(owner == 0 ? WorldAccess.Self : owner, new QuartermasterMessage { Kind = "unlock", Chest = chest, Token = token });
         }
         private static string NativeKey(QuartermasterMessage m) { return m.Kind + "|" + m.Request; }
         private static void WaitNative(long sender, QuartermasterMessage m)
@@ -502,6 +504,8 @@ namespace ValheimNpcCompanions
                 }
                 var npc = WorldAccess.Data(m.Npc);
                 if (!WorldAccess.IsNpc(npc)) { Reply(sender, m, "Settler unavailable."); return; }
+                if ((m.Kind == "lease" || m.Kind == "edit" || m.Kind == "config" || m.Kind == "guardorder") && TransferRepairs.ContainsKey(m.Npc))
+                { Reply(sender, m, "Transfer recovery is in progress."); return; }
                 if ((m.Kind == "edit" || m.Kind == "config" || m.Kind == "lease" || m.Kind == "guardorder") && FarmHandoffPending(m.Npc, npc))
                 { Reply(sender, m, "The settler is handing control to the host. Try again shortly."); return; }
                 if ((m.Kind == "edit" || m.Kind == "config" || m.Kind == "lease" || m.Kind == "guardorder") && FunBusy(m.Npc))
@@ -884,13 +888,20 @@ namespace ValheimNpcCompanions
         {
             var npcs = new List<ZDO>(); var index = 0;
             while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(Plugin.PrefabName, npcs, ref index)) { }
-            var journalChests = npcs.Select(n => n.GetString(WorldAccess.JournalKey, "")).Where(j => j != "").Select(j => JsonConvert.DeserializeObject<TransferJournal>(j)).Where(j => j != null).Select(j => j.Chest);
-            foreach (var chestId in npcs.SelectMany(n => WorldAccess.Config(n).Chests).Select(c => c.Id).Concat(journalChests).Concat(WorldAccess.SharedSourceIds()).Distinct()) {
+            var journalChests = npcs.Select(n => ReadRepairJournal(n.GetString(WorldAccess.JournalKey, "")))
+                .Where(journal => journal != null).Select(journal => journal.Chest);
+            var configuredChests = npcs.Select(WorldAccess.StoredConfig)
+                .SelectMany(config => (config.Chests ?? new List<ChestRule>()).Where(rule => rule != null)
+                    .Select(rule => rule.Id).Concat(new[] { config.SeedChest }));
+            // Scan for persisted reservations themselves so removed assignments cannot hide a lock.
+            var chestIds = configuredChests.Concat(journalChests).Concat(WorldAccess.ReservedChestIds())
+                .Where(id => !string.IsNullOrEmpty(id)).Distinct();
+            foreach (var chestId in chestIds) {
                 var chest = WorldAccess.Data(chestId); if (chest == null || !StableReferences.Ready(chestId)) continue;
-                var marker = chest.GetString(WorldAccess.LeaseKey, ""); var split = marker.LastIndexOf('|');
-                if (split <= 0 || split == marker.Length - 1) continue;
-                var npcId = marker.Substring(0, split); var token = marker.Substring(split + 1); var npc = WorldAccess.Data(npcId);
-                if (npc == null || !StableReferences.Ready(npcId)) continue;
+                if (!TransferProtocolRules.TryReadReservation(chest.GetString(WorldAccess.LeaseKey, ""), out var npcId, out var token))
+                    continue;
+                var npc = WorldAccess.Data(npcId);
+                if (!WorldAccess.IsNpc(npc) || !StableReferences.Ready(npcId)) continue;
                 var live = Leases.ContainsKey(chestId) || NativeTransfers.Values.Any(t => t.Message.Chest == chestId);
                 // Receipt cleanup also covers clearing the journal before a lost finalize
                 // request reaches the host, including a newer NPC transaction elsewhere.

@@ -753,7 +753,7 @@ namespace ValheimNpcCompanions
             ZDOMan.instance.ForceSendZDO(WorldAccess.Server, view.GetZDO().m_uid);
             QuartermasterNetwork.Request(new QuartermasterMessage { Kind = "journalprepare", Npc = Id, Chest = preparing.Chest, Token = preparing.Id, Journal = preparing, DataRevision = view.GetZDO().DataRevision }, reply =>
             {
-                if (!this || epoch != workEpoch || !IsOwner) return;
+                if (!this || epoch != workEpoch || !IsOwner || !MatchesCurrentJournal(preparing)) return;
                 if (reply.Error != null)
                 { pending = recovering = false; nextScan = Time.time + 5f + scanPhase; SetStatus(reply.Error); return; }
                 if (reply.Data != null && reply.Data.StartsWith("committed:", StringComparison.Ordinal))
@@ -801,7 +801,7 @@ namespace ValheimNpcCompanions
             QuartermasterNetwork.Request(new QuartermasterMessage { Kind = "commit", Npc = Id, Chest = transaction.Chest, Token = transaction.Id, Journal = transaction,
                 DataRevision = view.GetZDO().DataRevision, ChestRevision = chestData.DataRevision }, reply =>
             {
-                if (!this || epoch != workEpoch || !IsOwner) return;
+                if (!this || epoch != workEpoch || !IsOwner || !MatchesCurrentJournal(transaction)) return;
                 if (reply.Error != null)
                 { pending = recovering = false; nextScan = Time.time + 5f + scanPhase; SetStatus(reply.Error); return; }
                 view.GetZDO().Set(WorldAccess.CommitKey, transaction.Id);
@@ -825,12 +825,12 @@ namespace ValheimNpcCompanions
             ZDOMan.instance.ForceSendZDO(WorldAccess.Server, view.GetZDO().m_uid);
             QuartermasterNetwork.Request(new QuartermasterMessage { Kind = "finalize", Npc = Id, Chest = transaction.Chest, Token = transaction.Id, DataRevision = view.GetZDO().DataRevision }, reply =>
             {
-                if (!this || epoch != workEpoch || !IsOwner) return;
+                if (!this || epoch != workEpoch || !IsOwner || !MatchesCurrentJournal(transaction)) return;
                 pending = recovering = false; nextScan = Time.time + (reply.Error == null ? 0.1f : 5f);
                 if (reply.Error != null)
                 {
-                    // Keep a journal locally until the host confirms release, even if the reply was lost.
-                    view.GetZDO().Set(WorldAccess.JournalKey, JsonConvert.SerializeObject(transaction));
+                    // The original journal stays in place until acknowledgement. A delayed error must
+                    // never recreate it after another recovery or transfer has cleared or replaced it.
                     SetStatus(reply.Error);
                 }
                 else {
@@ -851,6 +851,12 @@ namespace ValheimNpcCompanions
                 ZDOMan.instance.ForceSendZDO(WorldAccess.Server, view.GetZDO().m_uid);
             }
             return true;
+        }
+        private bool MatchesCurrentJournal(TransferJournal transaction)
+        {
+            var current = QuartermasterNetwork.ReadRepairJournal(view.GetZDO().GetString(WorldAccess.JournalKey, ""));
+            return current != null && TransferRecovery.Matches(current.Id, current.Npc, current.Chest,
+                transaction.Id, transaction.Npc, transaction.Chest);
         }
         private bool HasFinalizedReceipt(TransferJournal transaction)
         { return transaction != null && TransferProtocolRules.HasReceipt(transaction.Id,
