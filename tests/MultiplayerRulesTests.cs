@@ -21,6 +21,11 @@ namespace ValheimNpcCompanions.Tests
 
         private static void EditPreparation()
         {
+            Assert(MultiplayerRules.AcceptEditPreparation("attempt-2", "attempt-2", 99, 99, 99, 8, 8, 8), "A fresh attempt from the new owner can complete management.");
+            Assert(!MultiplayerRules.AcceptEditPreparation("attempt-2", "attempt-1", 99, 99, 99, 8, 8, 8), "A late response to a superseded attempt must be ignored.");
+            Assert(!MultiplayerRules.AcceptEditPreparation("attempt-2", "attempt-2", 41, 41, 99, 8, 8, 9), "The previous owner cannot complete a request after handoff.");
+            Assert(!MultiplayerRules.AcceptEditPreparation("attempt-2", "attempt-2", 99, 99, 99, 8, 8, 10), "A handoff away and back invalidates the earlier ownership proof.");
+            Assert(!MultiplayerRules.AcceptEditPreparation("attempt-2", "attempt-2", 99, 99, 99, 8, 7, 8), "A mismatched owner revision cannot confirm the editor.");
             Assert(MultiplayerRules.EditPreparationSnapshotMatches("paused-7", "paused-7", "act-a", "act-a"), "The observed activity may be restored before editing.");
             Assert(!MultiplayerRules.EditPreparationSnapshotMatches("paused-7", "paused-8", "act-a", "act-a"), "A newer ordinary command must reject a delayed preparation before it mutates activity.");
             Assert(!MultiplayerRules.EditPreparationSnapshotMatches("paused-7", "paused-7", "act-a", "act-b"), "A newer act must survive a stale preparation even when the owner's editor token is stale.");

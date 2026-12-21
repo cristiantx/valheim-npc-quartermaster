@@ -16,7 +16,7 @@ namespace ValheimNpcCompanions
     internal sealed class QuartermasterMessage
     {
         public string Kind, Request, Npc, Chest, Crop, Token, Error, Data, Config, Name, EditedRules;
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public ushort TransferOwnerRevision;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public ushort TransferOwnerRevision, EditOwnerRevision;
         public int Width, Height;
         public int Revision;
         public uint DataRevision;

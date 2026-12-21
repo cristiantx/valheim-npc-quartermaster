@@ -7,6 +7,14 @@ namespace ValheimNpcCompanions
         public static bool EditPreparationSnapshotMatches(string requestedConfig, string currentConfig, string requestedAct, string currentAct)
         { return requestedConfig != null && requestedAct != null && requestedConfig == currentConfig && requestedAct == currentAct; }
 
+        public static bool AcceptEditPreparation(string expectedAttempt, string actualAttempt, long expectedOwner, long sender,
+            long currentOwner, ushort expectedOwnerRevision, ushort actualOwnerRevision, ushort currentOwnerRevision)
+        {
+            return !string.IsNullOrEmpty(expectedAttempt) && expectedAttempt == actualAttempt && expectedOwner != 0 &&
+                expectedOwner == sender && sender == currentOwner && expectedOwnerRevision == actualOwnerRevision &&
+                actualOwnerRevision == currentOwnerRevision;
+        }
+
         public static bool EditPreparationReady(bool acknowledged, long expectedOwner, long currentOwner, uint requiredRevision, uint nativeRevision,
             string expectedConfig, string nativeConfig, string acknowledgedAct, string nativeAct)
         {
