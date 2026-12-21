@@ -171,6 +171,7 @@ namespace ValheimNpcCompanions
                 nextScan = Time.time + (confirmed ? 5f : 2f); return;
             }
             routeRetries.Resolved("home");
+            ResetPathRecovery();
             returningHome = moving = true; lastMovementPosition = transform.position; lastProgress = movementStart = Time.time;
             SetStatus("Returning home to resume storage");
         }
@@ -307,6 +308,7 @@ namespace ValheimNpcCompanions
             if (SettlerLifecycleRules.ResetWork(wasOwner, IsOwner, networkGeneration, QuartermasterNetwork.Generation))
             {
                 networkGeneration = QuartermasterNetwork.Generation;
+                ResetPathRecovery();
                 wasOwner = IsOwner; workEpoch++;
                 var defender = GetComponent<HomeDefender>(); if (defender) defender.OwnershipChanged(IsOwner);
                 var rest = GetComponent<IdleRest>(); if (rest) rest.OwnershipChanged();
@@ -339,7 +341,7 @@ namespace ValheimNpcCompanions
                 if (pending) { SetStatus(HasJournal ? "Waiting for safe transfer confirmation" : "Waiting for chest access"); return; }
                 if (QuartermasterNetwork.IsEditing(Id))
                 {
-                    if (!wasEditing) { routeRetries.Clear(); scanCheckingRoutes = false; }
+                    if (!wasEditing) { ResetPathRecovery(); routeRetries.Clear(); scanCheckingRoutes = false; }
                     wasEditing = true; lastMovementPosition = transform.position; lastProgress = movementStart = Time.time;
                     SetStatus("Paused for management"); return;
                 }
@@ -358,7 +360,7 @@ namespace ValheimNpcCompanions
                     { pending = true; FinalizeTransfer(journal, workEpoch); return; }
                     recovering = true; Acquire(journal.Chest, journal.Id); return;
                 }
-                if (Guarding || !ReadConfig().Enabled) { moving = returningHome = false; farmApproach = null; return; }
+                if (Guarding || !ReadConfig().Enabled) { ResetPathRecovery(); moving = returningHome = false; farmApproach = null; return; }
                 if (returningHome) {
                     var distance = Vector3.Distance(transform.position, WorldAccess.Home(ReadConfig()));
                     if (distance <= 2.2f) { returningHome = moving = false; nextScan = 0; SetStatus("Scanning"); }
@@ -410,15 +412,16 @@ namespace ValheimNpcCompanions
         internal void MoveAI(float dt)
         {
             if (farmApproach.HasValue && !QuartermasterNetwork.IsEditing(Id))
-                WorldAccess.Move.Invoke(ai, new object[] { dt, WorldAccess.MovementTarget(this, farmApproach.Value), .2f, false });
+                MoveWorkRoute(dt, farmApproach.Value, "farm:" + walkingCrop);
             else if (returningHome && moving && !QuartermasterNetwork.IsEditing(Id))
-                WorldAccess.Move.Invoke(ai, new object[] { dt, WorldAccess.MovementTarget(this, jobApproach), .2f, false });
+                MoveWorkRoute(dt, jobApproach, "home");
             else if (moving && !QuartermasterNetwork.IsEditing(Id))
             {
                 var chest = WorldAccess.Chest(jobChest);
-                if (chest) WorldAccess.Move.Invoke(ai, new object[] { dt, WorldAccess.MovementTarget(this, jobApproach), 0.2f, false });
+                if (chest) MoveWorkRoute(dt, jobApproach, jobChest);
             }
             else {
+                ResetPathRecovery();
                 var rest = GetComponent<IdleRest>();
                 if (rest && rest.ControlsMovement) rest.MoveAI(dt);
                 else { humanoid.SetMoveDir(Vector3.zero); humanoid.SetRun(false); }
@@ -618,6 +621,7 @@ namespace ValheimNpcCompanions
             }
             returningHome = false; returningCargo = returnToSource; jobChest = WorldAccess.Key(chest); jobPrefab = prefab; jobCount = count;
             depositing = deposit; stacking = stackInChest;
+            ResetPathRecovery();
             moving = true; lastMovementPosition = transform.position; lastProgress = movementStart = Time.time;
             SetStatus((stacking ? "Walking to stack items in " : returnToSource ? "Returning undeliverable cargo to: " :
                 deposit ? "Walking to destination: " : "Walking to source: ") + ChestLabel(jobChest));

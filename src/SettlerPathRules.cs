@@ -3,6 +3,17 @@ namespace ValheimNpcCompanions
 {
     public static class SettlerPathRules
     {
+        public const int MaxDetourAttempts = 3;
+        public const float DetourStallSeconds = 3f;
+        public static bool CanAttemptDetour(float stalledFor, int attempts, bool grounded)
+        { return grounded && stalledFor >= DetourStallSeconds && attempts < MaxDetourAttempts; }
+
+        public static bool ValidDetourEndpoint(float distance, float horizontalError, float heightDifference)
+        { return distance >= .65f && distance <= 2.25f && horizontalError <= .35f && Math.Abs(heightDifference) <= .35f; }
+
+        public static bool DetourReached(float horizontalDistance, float heightDifference)
+        { return horizontalDistance <= .20f && Math.Abs(heightDifference) <= .35f; }
+
         public static float CornerTolerance(bool settler, float nativeTolerance)
         { return settler && !float.IsNaN(nativeTolerance) && !float.IsInfinity(nativeTolerance) ? Math.Min(nativeTolerance, .12f) : nativeTolerance; }
 
