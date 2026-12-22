@@ -525,8 +525,12 @@ namespace ValheimNpcCompanions
                 data.Set(RecruitmentVisitor.ExpiryKey, (long)(Now + RecruitmentRules.VisitorLifetimeSeconds)); data.Set(RecruitmentVisitor.OriginKey, origin); data.Set(RecruitmentVisitor.ApproachKey, approach);
                 var ai = obj.GetComponent<MonsterAI>(); ai.SetHuntPlayer(false); ai.SetDespawnInDay(false); ai.SetEventCreature(false); ai.MakeTame();
                 var appearance = obj.GetComponent<VikingAppearance>(); if (appearance) appearance.InitializeOnce();
-                var look = data.GetInt(VikingAppearance.PresetKey, 0); obj.GetComponent<Tameable>().SetText(AppearancePresets.Get(Mathf.Clamp(look, 0, AppearancePresets.Count - 1)).Name);
-                var displayName = npc.DisplayName;
+                var look = data.GetInt(VikingAppearance.PresetKey, 0);
+                var displayName = AppearancePresets.Get(Mathf.Clamp(look, 0, AppearancePresets.Count - 1)).Name;
+                // Generated names have no player author. The native Tameable.SetText
+                // path requires a signed-in local platform user, absent on a dedicated server.
+                data.Set(ZDOVars.s_tamedName, displayName);
+                data.Set(ZDOVars.s_tamedNameAuthor, "");
                 boardData.SetOwner(WorldAccess.Self); boardData.Set(RecruitmentBoard.ActiveKey, false); boardData.Set(RecruitmentBoard.PaidKey, false);
                 boardData.Set(RecruitmentBoard.VisitorKey, npc.Id); boardData.Set(RecruitmentBoard.CooldownKey, (long)(Now + RecruitmentRules.CooldownSeconds));
                 data.SetOwner(simulationPeer); published = true;

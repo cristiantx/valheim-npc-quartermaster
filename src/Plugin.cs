@@ -9,8 +9,8 @@ using UnityEngine;
 using HarmonyLib;
 using BepInEx.Logging;
 
-[assembly: AssemblyVersion("0.4.53.0")]
-[assembly: AssemblyFileVersion("0.4.53.0")]
+[assembly: AssemblyVersion("0.4.54.0")]
+[assembly: AssemblyFileVersion("0.4.54.0")]
 
 namespace ValheimNpcCompanions
 {
@@ -21,7 +21,7 @@ namespace ValheimNpcCompanions
     {
         public const string Guid = "crist.valheim.npccompanions";
         public const string ModName = "NPC Quartermaster";
-        public const string Version = "0.4.53";
+        public const string Version = "0.4.54";
         public const string PrefabName = "Crist_NpcCompanion";
         private const float SearchRadius = 30f;
         private bool registered;
